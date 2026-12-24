@@ -1,0 +1,282 @@
+/* ============================================================
+   Proxy Router iPhone PWA — Dark Monolith & Vela Design System
+   Exact token parity with Proxy Router Desktop + iOS Safe Area
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces — Dark Monolith */
+  --bg-app:       #121212;
+  --bg-surface:   #121212;
+  --bg-surface-2: #1c1c1c;
+  --bg-surface-3: #161616;
+  --bg-tabbar:    rgba(18, 18, 18, 0.84);
+
+  /* Accent & Typography */
+  --accent:       #FFFFFF;
+  --accent-fg:    #000000;
+  --text-primary: #E0E0E0;
+  --text-sec:     #888888;
+  --text-hint:    #666666;
+  --success:      #3FB874;
+  --warning:      #E9C22E;
+  --danger:       #EF4444;
+
+  /* Borders & Shadows */
+  --border:       rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --shadow:       0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:    0 8px 24px rgba(0, 0, 0, 0.65);
+
+  /* Fonts */
+  --font-sans:    'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+  /* Radii & Motion */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --t:    all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* iOS Safe Area */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 64px;
+}
+
+/* ============================================================
+   Vela Theme — Warm Cream, Ink & 3D Clay Aesthetic
+   ============================================================ */
+:root[data-theme="vela"] {
+  --bg-app:       #FBF6EF;
+  --bg-surface:   #FBF6EF;
+  --bg-surface-2: rgba(255, 255, 255, 0.62);
+  --bg-surface-3: rgba(255, 255, 255, 0.44);
+  --bg-tabbar:    rgba(251, 246, 239, 0.82);
+
+  --accent:       #0D0D0C;
+  --accent-fg:    #FBF6EF;
+  --text-primary: #0D0D0C;
+  --text-sec:     rgba(13, 13, 12, 0.65);
+  --text-hint:    rgba(13, 13, 12, 0.45);
+
+  --border:       rgba(13, 13, 12, 0.12);
+  --border-hover: rgba(13, 13, 12, 0.32);
+  --shadow:       0 4px 16px rgba(13, 13, 12, 0.06);
+  --shadow-lg:    0 12px 32px rgba(13, 13, 12, 0.09);
+
+  --vela-cream:   #FBF6EF;
+  --vela-ink:     #0D0D0C;
+  --vela-lemon:   #E9C22E;
+  --vela-peach:   #F2772F;
+  --vela-sage:    #3FB874;
+  --vela-lilac:   #C564C4;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, code, pre, .selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar        { width: 4px; height: 4px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.12); border-radius: 99px; }
+:root[data-theme="vela"] ::-webkit-scrollbar-thumb { background: rgba(13,13,12,0.16); }
+
+/* ── Shared Buttons (Touch-Friendly >= 44px) ─────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: none;
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 20px;
+  min-height: 46px;
+  cursor: pointer;
+  transition: var(--t);
+  white-space: nowrap;
+}
+.btn-primary:active { transform: scale(0.97); opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.45; pointer-events: none; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 16px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: var(--t);
+  white-space: nowrap;
+}
+:root[data-theme="vela"] .btn-secondary {
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+.btn-secondary:active { transform: scale(0.97); border-color: var(--border-hover); }
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: var(--t);
+  color: var(--text-sec);
+  flex-shrink: 0;
+}
+.btn-icon:active { transform: scale(0.93); color: var(--text-primary); }
+
+/* ── Inputs ─────────────────────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-sans);
+  font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom on focus! */
+  padding: 0 14px;
+  min-height: 46px;
+  outline: none;
+  transition: var(--t);
+  -webkit-appearance: none;
+}
+.input::placeholder { color: var(--text-hint); }
+.input:focus { border-color: var(--accent); }
+:root[data-theme="vela"] .input {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  transition: var(--t);
+}
+:root[data-theme="vela"] .card {
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: var(--shadow);
+}
+
+/* ── Badges & Mono ──────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sec);
+}
+:root[data-theme="vela"] .badge {
+  background: rgba(13, 13, 12, 0.06);
+  color: #0D0D0C;
+}
+.badge.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.badge.success {
+  background: rgba(63, 184, 116, 0.14);
+  border-color: rgba(63, 184, 116, 0.35);
+  color: #3FB874;
+}
+.badge.danger {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #EF4444;
+}
+
+.mono { font-family: var(--font-mono); }
+
+/* ── Toggle Switch (iOS style) ──────────────────────────────────────────── */
+.ios-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: var(--t);
+  flex-shrink: 0;
+}
+:root[data-theme="vela"] .ios-switch {
+  background: rgba(13, 13, 12, 0.14);
+}
+.ios-switch.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.ios-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ios-switch.on::after {
+  transform: translateX(20px);
+  background: var(--accent-fg);
+}

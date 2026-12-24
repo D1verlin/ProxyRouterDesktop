@@ -1,0 +1,24 @@
+{
+  "name": "proxy-router-pwa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "build:deploy": "vite build && node scripts/copy-to-server.mjs",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "lucide-react": "^1.54.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "vite": "^8.0.16",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

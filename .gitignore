@@ -12,6 +12,8 @@ dist/
 dist-ssr/
 **/dist/
 **/dist-ssr/
+deploy-gost/public/
+deploy-gost/data/
 *.local
 
 # Rust / Cargo build artifacts

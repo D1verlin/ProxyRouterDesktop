@@ -129,11 +129,17 @@ systemctl restart nftables || true
 /usr/local/bin/ip_manager.sh restore || true
 success "Фаервол nftables настроен: порты 3128, 8443, 1080 скрыты от сканеров."
 
-# 10. Установка Node.js Whitelist API
-log "Настройка микросервиса Whitelist API в /opt/proxy-whitelist-api..."
-mkdir -p /opt/proxy-whitelist-api /opt/proxy-whitelist-api/logs
+# 10. Установка Node.js Whitelist API + iPhone PWA Backend
+log "Настройка микросервиса Whitelist API & PWA в /opt/proxy-whitelist-api..."
+mkdir -p /opt/proxy-whitelist-api /opt/proxy-whitelist-api/logs /opt/proxy-whitelist-api/data/rules /opt/proxy-whitelist-api/public
 cp "$SCRIPT_DIR/index.js" /opt/proxy-whitelist-api/
 cp "$SCRIPT_DIR/package.json" /opt/proxy-whitelist-api/
+if [[ -f "$SCRIPT_DIR/Caddyfile" ]]; then
+    cp "$SCRIPT_DIR/Caddyfile" /opt/proxy-whitelist-api/Caddyfile
+fi
+if [[ -d "$SCRIPT_DIR/public" ]]; then
+    cp -r "$SCRIPT_DIR/public/"* /opt/proxy-whitelist-api/public/ 2>/dev/null || true
+fi
 if [[ -f "$SCRIPT_DIR/tokens.json" ]]; then
     cp "$SCRIPT_DIR/tokens.json" /opt/proxy-whitelist-api/
 elif [[ ! -f /opt/proxy-whitelist-api/tokens.json ]]; then

@@ -1,0 +1,133 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.segBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-sec);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--t);
+}
+
+.segActive {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.warnCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.introNote {
+  font-size: 13px;
+  color: var(--text-sec);
+  padding: 0 2px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blockTitle {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.blockDesc {
+  font-size: 13px;
+  color: var(--text-sec);
+}
+
+.urlBox {
+  font-size: 11.5px;
+  color: var(--text-primary);
+  background: var(--bg-surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  word-break: break-all;
+}
+
+.btnRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.stepsTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stepsList {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-sec);
+}
+
+.dnsNote {
+  font-size: 12px;
+  color: var(--text-hint);
+}
+
+.dnsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+}
+
+.dnsInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.dnsName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dnsMeta {
+  font-size: 12px;
+  color: var(--text-sec);
+  margin-top: 2px;
+}

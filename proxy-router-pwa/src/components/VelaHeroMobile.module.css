@@ -1,0 +1,40 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26px 12px 18px;
+  min-height: 230px;
+}
+
+.iconWrap {
+  margin-bottom: 14px;
+  animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.word {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  animation: fadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sub {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+  opacity: 0.82;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.86) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
