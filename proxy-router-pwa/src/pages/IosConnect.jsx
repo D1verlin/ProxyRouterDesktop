@@ -208,6 +208,9 @@ export default function IosConnect() {
               <a className="btn-primary" style={{ flex: 1, textDecoration: 'none' }} href={singboxImportUri}>
                 <ExternalLink size={15} /> {language === 'ru' ? 'Импорт в sing-box' : 'Open in sing-box'}
               </a>
+              <a className="btn-secondary" href={`${singboxUrl}?download=1`} download="proxy-router-singbox.json" aria-label="Download JSON">
+                <Download size={15} />
+              </a>
               <button className="btn-secondary" onClick={() => copyText('singbox', singboxUrl)} aria-label="Copy">
                 {copiedKey === 'singbox' ? <Check size={15} /> : <Copy size={15} />}
               </button>
@@ -234,6 +237,9 @@ export default function IosConnect() {
               </a>
               <a className="btn-secondary" style={{ textDecoration: 'none' }} href={stashImportUri}>
                 <ExternalLink size={15} /> Stash
+              </a>
+              <a className="btn-secondary" href={`${clashUrl}?download=1`} download="proxy-router-clash.yaml" aria-label="Download YAML">
+                <Download size={15} />
               </a>
               <button className="btn-secondary" onClick={() => copyText('clash', clashUrl)} aria-label="Copy">
                 {copiedKey === 'clash' ? <Check size={15} /> : <Copy size={15} />}
@@ -278,7 +284,7 @@ export default function IosConnect() {
                 {copiedKey === 'srRules' ? <Check size={15} /> : <Copy size={15} />}
                 {copiedKey === 'srRules' ? t('dashboard.copied') : t('ios.copyUrl')}
               </button>
-              <a className="btn-secondary" href={srRulesUrl} download="proxy-router-shadowrocket.conf">
+              <a className="btn-secondary" href={`${srRulesUrl}?download=1`} download="proxy-router-shadowrocket.conf">
                 <Download size={15} />
               </a>
               <button

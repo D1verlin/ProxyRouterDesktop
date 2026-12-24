@@ -986,9 +986,10 @@ app.get('/sub/clash/:token', (req, res) => {
   const rules = loadUserRules(token);
   const host = resolveProxyHost(req, rules);
   const yaml = generateClashYaml(host, rules);
+  const isDl = req.query.download === '1';
 
-  res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
-  res.setHeader('Content-Disposition', 'inline; filename="proxy-router-clash.yaml"');
+  res.setHeader('Content-Type', isDl ? 'application/octet-stream' : 'text/yaml; charset=utf-8');
+  res.setHeader('Content-Disposition', `${isDl ? 'attachment' : 'inline'}; filename="proxy-router-clash.yaml"`);
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.send(yaml);
 });
@@ -1002,9 +1003,10 @@ app.get('/sub/singbox/:token', (req, res) => {
   const rules = loadUserRules(token);
   const host = resolveProxyHost(req, rules);
   const cfg = generateSingboxJson(host, rules);
+  const isDl = req.query.download === '1';
 
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Content-Disposition', 'inline; filename="proxy-router-singbox.json"');
+  res.setHeader('Content-Type', isDl ? 'application/octet-stream' : 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `${isDl ? 'attachment' : 'inline'}; filename="proxy-router-singbox.json"`);
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.send(JSON.stringify(cfg, null, 2));
 });
@@ -1018,9 +1020,10 @@ app.get('/sub/shadowrocket/:token', (req, res) => {
   const rules = loadUserRules(token);
   const host = resolveProxyHost(req, rules);
   const conf = generateShadowrocketConf(host, rules);
+  const isDl = req.query.download === '1';
 
-  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.setHeader('Content-Disposition', 'inline; filename="proxy-router-shadowrocket.conf"');
+  res.setHeader('Content-Type', isDl ? 'application/octet-stream' : 'text/plain; charset=utf-8');
+  res.setHeader('Content-Disposition', `${isDl ? 'attachment' : 'inline'}; filename="proxy-router-shadowrocket.conf"`);
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.send(conf);
 });
