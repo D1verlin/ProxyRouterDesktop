@@ -83,16 +83,14 @@
 }
 
 html {
-  height: 100%;
   min-height: 100vh;
-  min-height: -webkit-fill-available;
+  min-height: 100lvh;
   background: var(--bg-app);
 }
 
-body, #root {
-  height: 100%;
+body {
   min-height: 100vh;
-  min-height: -webkit-fill-available;
+  min-height: 100lvh;
   width: 100%;
   background: var(--bg-app);
   color: var(--text-primary);
@@ -100,13 +98,15 @@ body, #root {
   font-size: 14px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
-}
-
-body {
-  overflow: hidden;
+  overflow-x: hidden;
   user-select: none;
   -webkit-user-select: none;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100lvh;
+  width: 100%;
 }
 
 input, textarea, code, pre, .selectable {

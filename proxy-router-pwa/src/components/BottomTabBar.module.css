@@ -3,7 +3,7 @@
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: 8px;
+  bottom: max(12px, calc(var(--sab) - 10px));
   max-width: 496px;
   margin: 0 auto;
   z-index: 40;

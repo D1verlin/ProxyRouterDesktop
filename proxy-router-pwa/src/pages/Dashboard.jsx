@@ -225,8 +225,7 @@ export default function Dashboard({ onVelaTintChange }) {
 
   // Pull-to-refresh touch handlers
   const handleTouchStart = (e) => {
-    const scroller = e.currentTarget.closest('main');
-    if (scroller && scroller.scrollTop <= 0) {
+    if (window.scrollY <= 0) {
       touchStartYRef.current = e.touches[0].clientY;
     } else {
       touchStartYRef.current = 0;

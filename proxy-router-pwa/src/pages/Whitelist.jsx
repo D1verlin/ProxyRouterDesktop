@@ -122,8 +122,7 @@ export default function Whitelist() {
   };
 
   const handleTouchStart = (e) => {
-    const scroller = e.currentTarget.closest('main');
-    touchStartYRef.current = scroller && scroller.scrollTop <= 0 ? e.touches[0].clientY : 0;
+    touchStartYRef.current = window.scrollY <= 0 ? e.touches[0].clientY : 0;
   };
   const handleTouchMove = (e) => {
     if (!touchStartYRef.current) return;
