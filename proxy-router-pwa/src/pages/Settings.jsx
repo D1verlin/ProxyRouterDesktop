@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { fetchHealth, PROTOCOL_PORTS } from '../services/api';
+import VpsMetricsCard from '../components/VpsMetricsCard';
 import appStyles from '../App.module.css';
 import styles from './Settings.module.css';
 
@@ -218,6 +219,9 @@ export default function Settings() {
           </div>
         )}
       </section>
+
+      {/* Live VPS & GOST Telemetry */}
+      <VpsMetricsCard />
 
       {/* Appearance */}
       <section className={`card ${styles.section}`}>

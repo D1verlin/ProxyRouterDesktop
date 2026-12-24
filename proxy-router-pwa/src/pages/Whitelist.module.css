@@ -43,12 +43,44 @@
   gap: 8px;
 }
 
+.swipeWrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+.swipeDeleteBtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 92px;
+  border: none;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
 .ipRow {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 12px 14px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ipRowSwiped {
+  transform: translateX(-92px);
 }
 
 .ipLeft {

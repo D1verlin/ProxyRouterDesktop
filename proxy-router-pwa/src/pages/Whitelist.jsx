@@ -21,7 +21,9 @@ export default function Whitelist() {
   const [pruning, setPruning] = useState(false);
   const [error, setError] = useState('');
   const [pullDist, setPullDist] = useState(0);
+  const [swipedIp, setSwipedIp] = useState('');
   const touchStartYRef = useRef(0);
+  const rowTouchRef = useRef({ ip: '', x: 0, y: 0 });
 
   const token = serverConfig.authToken?.trim();
 
@@ -217,22 +219,53 @@ export default function Whitelist() {
         <div className={`card ${styles.empty}`}>{t('whitelist.empty')}</div>
       ) : (
         <div className={styles.list}>
-          {ips.map(ip => (
-            <div key={ip} className={`card ${styles.ipRow}`}>
-              <div className={styles.ipLeft}>
-                <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{ip}</span>
-                {ip === publicIp && <span className="badge success">{t('whitelist.currentBadge')}</span>}
+          {ips.map(ip => {
+            const isOpen = swipedIp === ip;
+            return (
+              <div key={ip} className={styles.swipeWrap}>
+                <button
+                  className={styles.swipeDeleteBtn}
+                  onClick={() => {
+                    setSwipedIp('');
+                    handleRemove(ip);
+                  }}
+                  disabled={loading}
+                >
+                  <Trash2 size={15} />
+                  <span>{t('whitelist.remove')}</span>
+                </button>
+                <div
+                  className={`card ${styles.ipRow} ${isOpen ? styles.ipRowSwiped : ''}`}
+                  onTouchStart={e => {
+                    rowTouchRef.current = { ip, x: e.touches[0].clientX, y: e.touches[0].clientY };
+                  }}
+                  onTouchEnd={e => {
+                    const dx = e.changedTouches[0].clientX - rowTouchRef.current.x;
+                    const dy = Math.abs(e.changedTouches[0].clientY - rowTouchRef.current.y);
+                    if (dy < 30 && dx < -42) setSwipedIp(ip);
+                    else if (dx > 28 && isOpen) setSwipedIp('');
+                  }}
+                  onClick={() => { if (isOpen) setSwipedIp(''); }}
+                >
+                  <div className={styles.ipLeft}>
+                    <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{ip}</span>
+                    {ip === publicIp && <span className="badge success">{t('whitelist.currentBadge')}</span>}
+                  </div>
+                  <button
+                    className="btn-icon"
+                    onClick={e => {
+                      e.stopPropagation();
+                      handleRemove(ip);
+                    }}
+                    disabled={loading}
+                    aria-label={t('whitelist.remove')}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
-              <button
-                className="btn-icon"
-                onClick={() => handleRemove(ip)}
-                disabled={loading}
-                aria-label={t('whitelist.remove')}
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

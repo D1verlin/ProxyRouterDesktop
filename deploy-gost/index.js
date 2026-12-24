@@ -715,6 +715,35 @@ function probeLocalTcpPort(port, timeoutMs = 800) {
   });
 }
 
+function getSystemdServiceStatus(serviceName) {
+  return new Promise((resolve) => {
+    execFile(
+      'systemctl',
+      ['show', serviceName, '--property=ActiveState,ActiveEnterTimestampMonotonic', '--no-pager'],
+      { timeout: 2500 },
+      (err, stdout) => {
+        if (err || !stdout) {
+          return resolve({ active: null, uptimeSec: null });
+        }
+        const map = {};
+        stdout.split('\n').forEach((line) => {
+          const idx = line.indexOf('=');
+          if (idx > 0) map[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+        });
+        const active = map.ActiveState === 'active';
+        let uptimeSec = null;
+        if (active && map.ActiveEnterTimestampMonotonic) {
+          const startUs = Number(map.ActiveEnterTimestampMonotonic);
+          if (Number.isFinite(startUs) && startUs > 0) {
+            uptimeSec = Math.max(0, Math.floor(os.uptime() - startUs / 1e6));
+          }
+        }
+        resolve({ active, uptimeSec });
+      }
+    );
+  });
+}
+
 function readWhitelistIps() {
   if (!fs.existsSync(WHITELIST_FILE)) return [];
   return fs
@@ -917,6 +946,51 @@ app.get('/api/diagnostics', requireAuth, async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: 'Diagnostics failed', detail: err.message });
+  }
+});
+
+/** Lightweight VPS & GOST v3 server metrics (CPU, RAM, GOST uptime, nftables count) */
+app.get('/api/metrics', requireAuth, async (_req, res) => {
+  try {
+    const cpus = os.cpus()?.length || 1;
+    const load1 = os.loadavg()[0] || 0;
+    const cpuPercent = Math.min(100, Math.round((load1 / cpus) * 100));
+
+    const totalMem = os.totalmem();
+    const freeMem = os.freemem();
+    const usedMem = Math.max(0, totalMem - freeMem);
+    const memTotalMb = Math.round(totalMem / (1024 * 1024));
+    const memUsedMb = Math.round(usedMem / (1024 * 1024));
+    const memPercent = totalMem > 0 ? Math.round((usedMem / totalMem) * 100) : 0;
+
+    const [gostSvc, httpOk, httpsOk, socks5Ok] = await Promise.all([
+      getSystemdServiceStatus('gost'),
+      probeLocalTcpPort(AVAILABLE_PORTS.http),
+      probeLocalTcpPort(AVAILABLE_PORTS.https),
+      probeLocalTcpPort(AVAILABLE_PORTS.socks5),
+    ]);
+
+    const whitelistCount = readWhitelistIps().length;
+
+    res.json({
+      ok: true,
+      cpuPercent,
+      cpuCores: cpus,
+      load1: Number(load1.toFixed(2)),
+      memUsedMb,
+      memTotalMb,
+      memPercent,
+      serverUptimeSec: Math.floor(os.uptime()),
+      gost: {
+        active: gostSvc.active !== null ? gostSvc.active : (httpOk || httpsOk || socks5Ok),
+        uptimeSec: gostSvc.uptimeSec,
+        ports: { http: httpOk, https: httpsOk, socks5: socks5Ok },
+      },
+      whitelistCount,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Metrics failed', detail: err.message });
   }
 });
 

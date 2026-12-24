@@ -43,10 +43,11 @@ import {
 import { useTauri } from '../hooks/useTauri';
 import { clayIcons } from '../assets/clayIcons';
 import ClayIcon from '../components/ClayIcon';
+import VpsMetricsCard from '../components/VpsMetricsCard';
 import { APP_ICONS } from '../assets/appIconsRegistry';
 import styles from './Settings.module.css';
 
-const CURRENT_VERSION = '1.0.26';
+const CURRENT_VERSION = '1.0.27';
 const GITHUB_REPO = 'D1verlin/ProxyRouterDesktop';
 const GITHUB_REPO_URL = 'https://github.com/D1verlin/ProxyRouterDesktop';
 const GITHUB_RELEASES_URL = 'https://github.com/D1verlin/ProxyRouterDesktop/releases';
@@ -1021,6 +1022,9 @@ export default function Settings() {
             </span>
           </div>
         </div>
+
+        {/* Live VPS & GOST v3 Server Telemetry */}
+        <VpsMetricsCard serverConfig={form} />
 
         <hr className={styles.separator} />
 

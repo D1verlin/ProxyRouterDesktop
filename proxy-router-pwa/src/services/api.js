@@ -125,6 +125,15 @@ export async function fetchDiagnostics(apiUrl, token) {
   });
 }
 
+export async function fetchServerMetrics(apiUrl, token) {
+  const base = normalizeBaseUrl(apiUrl);
+  return requestJson(`${base}/api/metrics`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+    timeout: 6000,
+  });
+}
+
 export async function fetchServerRules(apiUrl, token) {
   const base = normalizeBaseUrl(apiUrl);
   return requestJson(`${base}/api/rules`, {

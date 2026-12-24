@@ -4,7 +4,7 @@
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20iOS%20PWA%20%7C%20Chrome-black?style=flat-square)
 ![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%7C%20Rust%20%7C%20React%2019%20%7C%20PWA%20%7C%20QML%20%7C%20MV3-black?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.0.26-blue?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.0.27-blue?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-black?style=flat-square)
 
 **Высокопроизводительная кроссплатформенная экосистема для выборочного проксирования (Split Tunneling) доменов и приложений.**  

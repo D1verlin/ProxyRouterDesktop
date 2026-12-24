@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppProvider, useAppStore } from './store/useAppStore';
 import BottomTabBar from './components/BottomTabBar';
 import Toast from './components/Toast';
@@ -13,6 +13,7 @@ import styles from './App.module.css';
 
 function AppShell() {
   const { state, toast } = useAppStore();
+  const location = useLocation();
   const [velaTint, setVelaTint] = useState('#E9C22E');
 
   return (
@@ -27,15 +28,17 @@ function AppShell() {
       )}
 
       <main className={styles.viewport}>
-        <Routes>
-          <Route path="/" element={<Dashboard onVelaTintChange={setVelaTint} />} />
-          <Route path="/sites" element={<Sites />} />
-          <Route path="/ios" element={<IosConnect />} />
-          <Route path="/whitelist" element={<Whitelist />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/logs" element={<ActivityLog />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <div key={location.pathname} className={styles.pageTransition}>
+          <Routes location={location}>
+            <Route path="/" element={<Dashboard onVelaTintChange={setVelaTint} />} />
+            <Route path="/sites" element={<Sites />} />
+            <Route path="/ios" element={<IosConnect />} />
+            <Route path="/whitelist" element={<Whitelist />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/logs" element={<ActivityLog />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </main>
 
       <BottomTabBar />
