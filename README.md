@@ -1,16 +1,16 @@
-# Proxy Router Desktop & Linux Widget
+# Proxy Router — Windows, Linux, iPhone (PWA) & Chrome Extension
 
 <div align="center">
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20%7C%20Linux-black?style=flat-square)
-![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%7C%20Rust%20%7C%20React%2019%20%7C%20QML-black?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.0.25-blue?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20iOS%20PWA%20%7C%20Chrome-black?style=flat-square)
+![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%7C%20Rust%20%7C%20React%2019%20%7C%20PWA%20%7C%20QML%20%7C%20MV3-black?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.0.26-blue?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-black?style=flat-square)
 
-**Высокопроизводительное решение для выборочного проксирования (Split Tunneling) доменов и процессов.**  
-Поддержка **Windows** (Tauri 2 + React 19 + Rust) и **Linux** (виджет для Omarchy / Hyprland + CLI), протоколов **HTTP**, **HTTPS (TLS)**, **SOCKS5**, встроенный DNS-бенчмарк и защита доступа через ядро Linux (**nftables + GOST v3**).
+**Высокопроизводительная кроссплатформенная экосистема для выборочного проксирования (Split Tunneling) доменов и приложений.**  
+Поддержка **Windows** (Tauri 2 + React 19 + Rust), **Linux** (виджет Omarchy / Hyprland + CLI), **iPhone / iOS** (PWA-приложение `ppios.diverlin.ru` с динамическим PAC, подписками Shadowrocket/Sing-box/Stash, Apple Shortcuts и DoH `.mobileconfig`) и **Chrome / Chromium** (расширение Manifest V3), протоколов **HTTP**, **HTTPS (TLS)**, **SOCKS5**, встроенный DNS-бенчмарк и защита доступа через ядро Linux (**nftables + GOST v3**).
 
-[Официальный сайт](https://pr.diverlin.ru/) • [Релизы](https://github.com/D1verlin/ProxyRouterDesktop/releases) • [Руководство по настройке](SETUP_GUIDE.md) • [Виджет Omarchy (Linux)](omarchy-widget/README.md) • [Быстрый деплой сервера (GOST v3)](deploy-gost/README.md) • [Сообщить об ошибке](https://github.com/D1verlin/ProxyRouterDesktop/issues)
+[Официальный сайт](https://pr.diverlin.ru/) • [iPhone PWA](https://ppios.diverlin.ru/) • [Релизы](https://github.com/D1verlin/ProxyRouterDesktop/releases) • [Руководство по настройке](SETUP_GUIDE.md) • [Виджет Omarchy (Linux)](omarchy-widget/README.md) • [Быстрый деплой сервера (GOST v3)](deploy-gost/README.md) • [Сообщить об ошибке](https://github.com/D1verlin/ProxyRouterDesktop/issues)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## Что это и зачем
 
-**Proxy Router** решает проблему стабильного и быстрого доступа к заблокированным и региональным веб-сервисам (OpenAI ChatGPT, Anthropic Claude, Google Gemini, GitHub Copilot, Midjourney, Perplexity, DeepL и др.), не замедляя весь интернет-трафик системы.
+**Proxy Router** решает проблему стабильного и быстрого доступа к заблокированным и региональным веб-сервисам (OpenAI ChatGPT, Anthropic Claude, Google Gemini, NotebookLM, AI Studio, GitHub Copilot, Midjourney, Perplexity, DeepL и др.), не замедляя весь интернет-трафик системы.
 
 В отличие от классических VPN-клиентов, которые перенаправляют абсолютно весь сетевой трафик через удаленный сервер (что создает лаги в онлайн-играх, снижает скорость торрентов и блокирует доступ к локальным ресурсам вроде Госуслуг и банков), Proxy Router маршрутизирует через защищенный прокси **только указанные домены и приложения**, оставляя весь остальной трафик прямым (`DIRECT`).
 
@@ -29,7 +29,7 @@
 ```mermaid
 flowchart TD
     subgraph WindowsClient ["Клиентский ПК (Windows 10/11)"]
-        UI["React 19 Frontend (Dark Monolith UI)"]
+        UI["React 19 Frontend (Dark Monolith & Vela UI)"]
         Tauri["Tauri 2 Core (Rust Async Engine)"]
         PAC["Локальный PAC-сервер (127.0.0.1:8182)"]
         Forwarder["Локальный Proxy Forwarder (127.0.0.1:8183)"]
@@ -58,10 +58,22 @@ flowchart TD
         Daemon -->|"Системный прокси & env.sh"| LinuxApps
     end
 
-    subgraph VPS ["Удаленный VPS (GOST v3 + nftables)"]
+    subgraph iOSClient ["iPhone / iOS (PWA — ppios.diverlin.ru)"]
+        PWA["Proxy Router PWA (React 19, Dark Monolith & Vela)"]
+        WiFiPAC["iOS Wi-Fi Auto-Proxy (Dynamic PAC URL)"]
+        IOSApps["Shadowrocket / Sing-box / Stash (LTE + Wi-Fi)"]
+        Shortcuts["Apple Shortcuts (Авто-вайтлист Wi-Fi ↔ LTE)"]
+        DoH["iOS DoH DNS (.mobileconfig)"]
+    end
+
+    subgraph ChromeClient ["Браузер (Chrome / Edge / Brave)"]
+        Ext["Chrome Extension MV3 (chrome.proxy API)"]
+    end
+
+    subgraph VPS ["Удаленный VPS (GOST v3 + nftables + Apache/Caddy)"]
         NFT["nftables (Stealth Whitelist в ядре Linux)"]
-        GOST["GOST v3 Engine"]
-        API["Node.js Whitelist API (:1135)"]
+        GOST["GOST v3 Engine (:3128 / :8443 / :1080)"]
+        API["Node.js Whitelist, Rules, PAC & Sub API (:1135 / PM2 :4030)"]
         Bot["Telegram Bot & Web Auth (:8080)"]
 
         NFT -->|"Пакет от IP из вайтлиста"| GOST
@@ -70,45 +82,56 @@ flowchart TD
         Bot -->|"Добавление IP по кнопке/команде"| NFT
     end
 
-    Tauri -->|"1. POST /api/whitelist"| API
-    CTL -->|"1. POST /api/whitelist"| API
-    WinApps -->|"2. Выборочный трафик (HTTP / TLS / SOCKS5)"| NFT
-    LinuxApps -->|"2. Выборочный трафик (HTTP / TLS / SOCKS5)"| NFT
-    GOST -->|"3. Запросы к целевым сервисам"| Target["OpenAI / Claude / Copilot"]
-    WinApps -->|"4. Прямой трафик (DIRECT)"| Web["Прямой доступ в Интернет"]
-    LinuxApps -->|"4. Прямой трафик (DIRECT)"| Web
+    Tauri -->|"POST /api/whitelist"| API
+    CTL -->|"POST /api/whitelist"| API
+    PWA <-->|"HTTPS /api/whitelist, /api/rules"| API
+    WiFiPAC -->|"GET /pac/:token.pac"| API
+    IOSApps -->|"GET /sub/{clash|singbox|shadowrocket}/:token"| API
+    Shortcuts -->|"GET /api/quick-whitelist?token=..."| API
+    Ext -->|"POST /api/whitelist & chrome.proxy"| API
+    WinApps & LinuxApps & WiFiPAC & IOSApps & Ext -->|"Выборочный трафик (HTTP / TLS / SOCKS5)"| NFT
+    GOST -->|"Запросы к целевым сервисам"| Target["OpenAI / Claude / Gemini / Copilot"]
 ```
 
 ---
 
 ## Ключевые возможности
 
-### 1. Поддержка двух экосистем: Windows и Linux
-* **Windows (Desktop App)**: современный графический клиент на базе **Tauri 2 + React 19 + Rust**, поддержка тем Acrylic и Mica с кастомизацией прозрачности и размытия, трей и автозапуск.
-* **Linux (Omarchy Topbar Widget)**: ультралегкий виджет верхней панели для дистрибутивов с Omarchy / Hyprland на базе Quickshell и QML, интерактивная 3D-планетка (Dot-Matrix Earth Sphere) и консольная утилита `proxy_router_ctl.py`.
+### 1. Четыре клиентские платформы
+* **Windows (Desktop App — `proxy-router-desktop/`)**: нативный клиент на **Tauri 2 + React 19 + Rust**. Две дизайн-темы (**Dark Monolith** с поддержкой Acrylic/Mica и 3D-планеткой + **Vela Cream** с 3D Clay-иконками и пастельными градиентами), 7 сменных иконок приложения/трея, перенос профилей через `.json` и ключи `pr://...`, автозапуск и системный трей.
+* **iPhone / iOS (PWA — `proxy-router-pwa/`)**: мобильное Progressive Web App с установкой на экран «Домой» (`display: standalone`), iOS Safe Area, нижним Tab Bar и обеими темами (**Dark Monolith** и **Vela Cream**). Включает 1-клик авторизацию IP iPhone, синхронизацию доменов с VPS, **динамический PAC URL** для Wi-Fi, генератор подписок и QR-кодов для **Shadowrocket / Sing-box / Stash (Clash)** (работает и на LTE/5G), интеграцию с **Apple Shortcuts** для авто-вайтлиста при смене Wi-Fi ↔ LTE, генератор системных профилей **DoH DNS (`.mobileconfig`)** и импорт профилей из Desktop (`pr://...` / `.json`).
+* **Linux (Omarchy Topbar Widget — `omarchy-widget/`)**: ультралегкий виджет верхней панели для дистрибутивов с Omarchy / Hyprland на базе Quickshell и QML, интерактивная 3D-планетка (Dot-Matrix Earth Sphere) и консольная утилита `proxy_router_ctl.py`.
+* **Браузер (Chrome Extension — `chrome-ex/`)**: расширение **Manifest V3** для Chrome / Brave / Edge с выборочной маршрутизацией доменов через `chrome.proxy`, синхронизацией белого списка с GOST API, popup-переключателем и страницей настроек (сайты, whitelist, сервер).
 
 ### 2. Многопротокольный апстрим-прокси
-Клиент поддерживает мгновенное переключение между тремя протоколами проксирования:
+Клиенты поддерживают мгновенное переключение между тремя протоколами проксирования:
 * **HTTP CONNECT** (порт `3128`) — проверенный стандарт для маршрутизации трафика.
-* **HTTPS / TLS CONNECT** (порт `8443`) — зашифрованный туннель между ПК и вашим VPS. Скрывает SNI и заголовки от систем глубокого анализа пакетов (DPI/ТСПУ) провайдеров. Поддерживает работу с самоподписанными сертификатами.
+* **HTTPS / TLS CONNECT** (порт `8443`) — зашифрованный туннель между клиентом и вашим VPS. Скрывает SNI и заголовки от систем глубокого анализа пакетов (DPI/ТСПУ) провайдеров. Поддерживает самоподписанные сертификаты.
 * **SOCKS5** (порт `1080`) — бинарный протокол с полной поддержкой RFC 1928, минимальным оверхедом и высокой пропускной способностью.
 
-### 3. Локальный форвардер и PAC-сервер
-* **Локальный PAC-сервер (`127.0.0.1:8182/proxy.pac`)**: динамически генерирует PAC-скрипт с правилами фильтрации доменов на лету.
-* **Локальный Proxy Forwarder (`127.0.0.1:8183`)**: асинхронный двунаправленный мост. Позволяет направлять трафик системного прокси напрямую через локальный порт, устраняя задержки парсинга PAC и сетевые таймауты.
+### 3. Локальный форвардер, PAC-сервер и серверные подписки
+* **Windows / Linux**: локальный PAC-сервер (`127.0.0.1:8182/proxy.pac`) и асинхронный локальный Proxy Forwarder (`127.0.0.1:8183`).
+* **iOS / VPS**: серверный API (`deploy-gost/index.js`) хранит изолированные правила для каждого токена (`data/rules/<sha256>.json`) и на лету отдаёт:
+  * `GET /pac/:token.pac` — динамический PAC для Wi-Fi iPhone;
+  * `GET /sub/clash/:token` — YAML-подписку для Stash / Clash;
+  * `GET /sub/singbox/:token` — JSON-профиль для Sing-box;
+  * `GET /sub/shadowrocket/:token` — `.conf` правила для Shadowrocket;
+  * `GET /api/quick-whitelist?token=...` — 1-клик авторизацию IP для Apple Shortcuts;
+  * `GET /api/dns-profile/{cloudflare|adguard|google|quad9}.mobileconfig` — профили DoH DNS для iOS;
+  * `GET /api/my-ip` — определение реального IPv4 клиента (с поддержкой Cloudflare `CF-Connecting-IP`).
 
 ### 4. DNS-бенчмарк и мгновенное переключение (Windows)
 * Встроенный тест задержки (ping/latency) до **8 ведущих защищенных DNS-провайдеров**: Cloudflare, Google DNS, Quad9, AdGuard DNS, OpenDNS, DNS.WATCH, CleanBrowsing, Control D.
-* Применение выбранного DNS в 1 клик через `netsh` на активных сетевых адаптерах (Wi-Fi, Ethernet) с возможностью отката в автоматический режим (DHCP).
+* Применение выбранного DNS в 1 клик через `netsh` на активных сетевых адаптерах (Wi-Fi, Ethernet) с возможностью отката в DHCP.
 
 ### 5. Защита сервера: GOST v3 + nftables Stealth Whitelist
 * **Потребление ОЗУ на сервере**: ~**15 МБ** (вместо 250–350 МБ у классического Squid).
 * **Мгновенный вайтлист**: добавление IP-адреса клиента в хэш-таблицу ядра Linux `nftables` занимает **0.001 секунды** без перезагрузки служб и без обрыва активных соединений.
-* **Режим невидимки (Stealth / DROP)**: неавторизованные запросы молча отбрасываются фаерволом на уровне сетевых пакетов. Для сетевых сканеров (Shodan, Censys) и ботов порты прокси выглядят полностью выключенными.
-* **Telegram-бот**: привязанный бот позволяет добавлять IP-адрес со смартфона в 1 клик или через защищенную веб-страницу `/add-my-ip` с автоматическим определением IP.
+* **Режим невидимки (Stealth / DROP)**: неавторизованные запросы молча отбрасываются фаерволом на уровне сетевых пакетов. Для сканеров (Shodan, Censys) и ботов порты прокси выглядят полностью выключенными.
+* **Telegram-бот**: привязанный бот позволяет добавлять IP-адрес со смартфона в 1 клик или через защищенную веб-страницу `/add-my-ip`.
 
-### 6. Управление процессами и терминалами
-* **Проксирование приложений (.exe)**: запуск выбранных программ с изоляцией и мониторингом их состояния в реальном времени.
+### 6. Управление процессами и терминалами (Windows)
+* **Проксирование приложений (.exe)**: запуск выбранных программ с изоляцией и мониторингом состояния в реальном времени.
 * **Экспорт системных переменных окружения**: копирование команд настройки `HTTP_PROXY`, `HTTPS_PROXY` и `ALL_PROXY` для PowerShell, CMD, Bash, Zsh и WSL в один клик.
 
 ---
@@ -117,92 +140,84 @@ flowchart TD
 
 ### Windows: Установка готового приложения
 1. Перейдите в раздел [Релизы (Releases)](https://github.com/D1verlin/ProxyRouterDesktop/releases).
-2. Скачайте инсталлятор:
-   - **`Proxy Router Desktop_1.0.25_x64-setup.exe`** (рекомендуемый NSIS-установщик)
-   - или **`Proxy Router Desktop_1.0.25_x64_en-US.msi`** (пакет Windows Installer)
-3. Запустите инсталлятор и откройте приложение.
-4. В разделе **Settings** укажите адрес вашего сервера и токен авторизации (или импортируйте профиль).
+2. Скачайте инсталлятор (`x64-setup.exe` или `x64_en-US.msi`) и установите приложение.
+3. В разделе **Settings** укажите адрес сервера и токен авторизации (или импортируйте профиль `.json` / `pr://...`).
+
+---
+
+### iPhone / iOS: Установка PWA
+1. Откройте **https://ppios.diverlin.ru** (или ваш собственный домен с `proxy-router-pwa`) в **Safari** на iPhone.
+2. Нажмите **«Поделиться»** → **«На экран „Домой“»**.
+3. В разделе **Настройки** введите Bearer-токен или импортируйте профиль из Windows-клиента (`pr://...` или `.json`).
+4. Нажмите **«Авторизовать IP iPhone»** на Главной, а во вкладке **iOS** выберите нужный способ подключения:
+   * **Wi-Fi PAC** — скопируйте PAC URL в *Настройки → Wi-Fi → (i) → Настройка прокси → Авто*.
+   * **iOS-клиенты (LTE + Wi-Fi)** — импортируйте узел/подписку в Shadowrocket, Sing-box или Stash.
+   * **Команды (Apple Shortcuts)** — настройте автоматизацию при смене Wi-Fi для фонового авто-вайтлиста.
+   * **DoH DNS** — скачайте и установите `.mobileconfig` для системного шифрованного DNS.
+
+#### Локальная сборка и деплой PWA (`proxy-router-pwa/`)
+```bash
+cd proxy-router-pwa
+npm install
+npm run dev          # Локальный dev-сервер (:5175)
+npm run build        # Продакшн-сборка PWA (dist/ с sw.js и manifest.webmanifest)
+npm run build:deploy # Сборка и копирование в deploy-gost/public/
+```
+При настроенном git remote `ppios` (bare-репозиторий с `post-receive` хуком + PM2 + Apache/HTTPS):
+```bash
+git push ppios main
+```
+
+---
+
+### Chrome / Chromium: Установка расширения (`chrome-ex/`)
+1. Откройте `chrome://extensions/` (или `edge://extensions/`, `brave://extensions/`).
+2. Включите **«Режим разработчика» (Developer mode)** в правом верхнем углу.
+3. Нажмите **«Загрузить распакованное расширение» (Load unpacked)** и выберите папку `chrome-ex/`.
+4. Откройте настройки расширения, укажите адрес VPS API и Bearer-токен, затем включите прокси из popup-меню.
 
 ---
 
 ### Linux: Установка виджета Omarchy (Arch / Hyprland)
 
-Виджет интегрируется прямо в верхнюю панель **Omarchy** и управляется как графически, так и через CLI:
-
 ```bash
-# 1. Перейдите в директорию виджета:
 cd omarchy-widget
-
-# 2. Запустите скрипт автоматической установки:
 chmod +x install.sh
 ./install.sh
 ```
 
-Скрипт автоматически:
-- Создает симлинк плагина в `~/.config/omarchy/plugins/proxy-router`.
-- Делает исполняемыми управляющие скрипты.
-- Валидирует манифест плагина и включает виджет на верхней панели Omarchy.
-- Запускает фоновый демон и кэширует первичное состояние.
-
-#### Управление через консоль (`proxy_router_ctl.py`):
+Управление через CLI (`proxy_router_ctl.py`) и Omarchy IPC:
 ```bash
-# Посмотреть статус подключения, внешний IP и латентность VPS:
 python3 omarchy-widget/proxy_router_ctl.py status
-
-# Список всех маршрутизируемых AI-сервисов и их статус:
 python3 omarchy-widget/proxy_router_ctl.py list
-
-# Включение / выключение сервисов:
 python3 omarchy-widget/proxy_router_ctl.py enable groq
-python3 omarchy-widget/proxy_router_ctl.py disable deepl
-
-# Добавление собственного домена:
 python3 omarchy-widget/proxy_router_ctl.py add-domain cursor.sh
-python3 omarchy-widget/proxy_router_ctl.py remove-domain cursor.sh
-
-# Быстрое управление подключением:
 python3 omarchy-widget/proxy_router_ctl.py connect
-python3 omarchy-widget/proxy_router_ctl.py disconnect
-python3 omarchy-widget/proxy_router_ctl.py whitelist
-```
-
-#### Управление через Omarchy IPC:
-```bash
 omarchy-shell proxy-router toggle
-omarchy-shell proxy-router connect
-omarchy-shell proxy-router disconnect
-omarchy-shell proxy-router refresh
 ```
-
-Конфигурационный файл для Linux находится по пути `~/.config/proxy-router/settings.json` (шаблон доступен в корне репозитория: `settings.example.json`).
+Конфигурационный файл для Linux: `~/.config/proxy-router/settings.json` (шаблон: `settings.example.json`).
 
 ---
 
 ## Деплой серверной части
 
-Вся серверная инфраструктура упакована в готовый комплект автоматического развертывания в папке [`deploy-gost/`](deploy-gost/README.md).
+Вся серверная инфраструктура упакована в папке [`deploy-gost/`](deploy-gost/README.md).
 
 ### Установка на Ubuntu / Debian за 1 минуту:
 ```bash
-# 1. Скопируйте папку на VPS:
 scp -r ./deploy-gost root@ВАШ_IP_СЕРВЕРА:/root/deploy-gost
-
-# 2. Подключитесь по SSH и запустите установщик:
 ssh root@ВАШ_IP_СЕРВЕРА
 cd /root/deploy-gost
 chmod +x install.sh ip_manager.sh
 ./install.sh
 ```
 
-Скрипт автоматически:
-1. Установит GOST v3 и `nftables`.
-2. Мягко остановит и отключит старый Squid (освободив порт `3128`).
-3. Мигрирует все существующие разрешенные IP в новую таблицу ядра.
-4. Сгенерирует TLS-сертификаты для защищенного HTTPS-прокси на порту `8443`.
-5. Настроит и запустит systemd-юниты: `gost.service`, `whitelist-api.service` и `tg-bot.service`.
+Для HTTPS-доступа к iPhone PWA и API можно использовать:
+* **Apache + Let's Encrypt (Certbot) + PM2** — проксирование `/api`, `/pac`, `/sub`, `/health` на порт PM2-приложения и раздача статики `proxy-router-pwa/dist`.
+* **Caddy (авто-HTTPS)** — готовый шаблон [`deploy-gost/Caddyfile`](deploy-gost/Caddyfile).
 
 > [!NOTE]
-> Сгенерированный или настроенный токен авторизации API находится в файле `/opt/proxy-whitelist-api/tokens.json` на сервере. Вставьте его в поле **«Токен авторизации»** в настройках клиента (или в `settings.json` на Linux).
+> Токены авторизации API хранятся в `/opt/proxy-whitelist-api/tokens.json` на сервере.
 
 ---
 
@@ -210,41 +225,38 @@ chmod +x install.sh ip_manager.sh
 
 ### Требования к окружению
 - **Node.js** ≥ 18
-- **Rust & Cargo** (установка через [rustup.rs](https://rustup.rs))
+- **Rust & Cargo** ([rustup.rs](https://rustup.rs))
 - **Visual Studio C++ Build Tools** (компоненты MSVC для Windows)
 
-### 1. Клонирование репозитория
 ```bash
 git clone https://github.com/D1verlin/ProxyRouterDesktop.git
-cd ProxyRouterDesktop
-```
-
-### 2. Запуск в dev-режиме
-```bash
-cd proxy-router-desktop
+cd ProxyRouterDesktop/proxy-router-desktop
 npm install
-npm run tauri dev
+npm run tauri dev    # Dev-режим
+npm run tauri build  # Релизный инсталлятор (.exe / .msi)
 ```
-
-### 3. Сборка релизного инсталлятора
-```bash
-npm run tauri build
-```
-Готовые исполняемые файлы и установщики будут сгенерированы в каталоге:  
-`proxy-router-desktop/src-tauri/target/release/bundle/`
+Для автоматизированной подготовки релизов и тегов на Windows используется скрипт `release.ps1` в корне репозитория.
 
 ---
 
 ## Структура репозитория
 
-```
+```text
 ProxyRouterDesktop/
 ├── .github/workflows/          # GitHub Actions CI/CD (автоматическая сборка релизов)
-├── deploy-gost/                # Полный серверный стек: GOST v3 + nftables + API + TG-бот
+├── chrome-ex/                  # Расширение Chrome / Chromium (Manifest V3)
+│   ├── manifest.json           # Манифест MV3 (chrome.proxy, storage, tabs)
+│   ├── background.js           # Service Worker маршрутизации и синхронизации whitelist
+│   ├── popup/                  # Всплывающее меню быстрого переключения
+│   ├── options/                # Страница настроек (sites, whitelist, settings)
+│   ├── shared/                 # Общие утилиты, пресеты и API-клиент
+│   └── tests/                  # Тесты расширения
+├── deploy-gost/                # Серверный стек: GOST v3 + nftables + API + PWA Backend + TG-бот
 │   ├── gost.yaml               # Конфигурация портов GOST (HTTP :3128, TLS :8443, SOCKS5 :1080)
 │   ├── nftables.conf           # Конфигурация ядра Linux со скрытым вайтлистом (Stealth DROP)
 │   ├── ip_manager.sh           # Высокоскоростное управление хэш-сетом nftables (0.001s)
-│   ├── index.js                # Whitelist REST API (:1135) с поддержкой токенов
+│   ├── index.js                # REST API (Whitelist, Per-Token Rules, Dynamic PAC, iOS Subs, DoH, PWA)
+│   ├── Caddyfile               # Шаблон Caddy с автоматическим HTTPS (Let's Encrypt)
 │   ├── install.sh              # Скрипт автоматического развертывания в 1 клик
 │   ├── systemd/                # Юниты gost.service, whitelist-api.service, tg-bot.service
 │   └── tg-bot/                 # Telegram-бот с веб-авторизацией /add-my-ip
@@ -252,21 +264,27 @@ ProxyRouterDesktop/
 │   ├── BarWidget.qml           # Основной компонент виджета в статус-баре
 │   ├── Panel.qml               # Всплывающее окно управления с 3D-планеткой
 │   ├── PlanetView.qml          # Рендерер 3D Dot-Matrix сферы Земли
-│   ├── proxy_router_ctl.py     # Мощный CLI-контроллер и бэкенд для виджета
+│   ├── proxy_router_ctl.py     # CLI-контроллер и бэкенд для виджета
 │   ├── proxy_router_daemon.py  # Локальный форвардер и PAC демон для Linux
 │   ├── manifest.json           # Манифест плагина для Omarchy
-│   ├── install.sh              # Скрипт быстрой установки и регистрации в Omarchy
-│   └── README.md               # Документация по установке и командам виджета
-├── proxy-router-desktop/       # Клиентское Windows-приложение (Tauri 2 + React 19 + Rust)
-│   ├── src/                    # Интерфейс React (Dashboard, Rules, Settings, DNS Benchmark)
-│   ├── src-tauri/              # Нативный бэкенд на Rust
-│   │   ├── src/proxy.rs        # PAC-сервер, Forwarder (HTTP/TLS/SOCKS5), WinInet интеграция
-│   │   ├── src/dns.rs          # Мониторинг и переключение сетевых DNS-адаптеров
-│   │   └── Cargo.toml          # Зависимости Rust (tokio, native-tls, tauri 2)
-│   ├── sidecar/pac-server.js   # Sidecar PAC-сервер
-│   └── package.json            # Зависимости и скрипты сборки интерфейса
-├── settings.example.json       # Шаблон конфигурации настроек для Linux/клиентов
+│   ├── install.sh              # Скрипт установки и регистрации в Omarchy
+│   └── README.md               # Документация виджета
+├── proxy-router-desktop/       # Windows-приложение (Tauri 2 + React 19 + Rust)
+│   ├── src/                    # Интерфейс React (Dark Monolith & Vela, Dashboard, Sites, Apps, DNS, Settings)
+│   ├── src-tauri/              # Нативный бэкенд на Rust (proxy.rs, dns.rs, WinInet, трей)
+│   ├── sidecar/pac-server.js   # Локальный PAC-сервер
+│   └── package.json            # Зависимости и скрипты сборки
+├── proxy-router-pwa/           # iPhone / iOS PWA-приложение (Vite + React 19 + vite-plugin-pwa)
+│   ├── src/components/         # BottomTabBar, MobileGlobe (3D Earth), VelaHeroMobile, ClayIcon, QrModal
+│   ├── src/pages/              # Dashboard, Sites, IosConnect (PAC/Apps/Shortcuts/DoH), Whitelist, Settings, ActivityLog
+│   ├── src/services/api.js     # Клиент VPS API и генераторы ссылок iOS-подписок
+│   ├── src/store/              # Состояние, синхронизация с VPS, импорт профилей (pr:// и JSON)
+│   ├── public/                 # Иконки PWA (apple-touch-icon, 192/512, logo.svg)
+│   └── vite.config.js          # Конфигурация Vite + Workbox Service Worker
 ├── server/                     # Устаревший серверный стек на базе Squid (архив)
+├── release.ps1                 # PowerShell-скрипт автоматизации релизов
+├── settings.example.json       # Шаблон конфигурации для Linux/клиентов
+├── SETUP_GUIDE.md              # Подробное руководство по настройке
 └── README.md                   # Главная документация проекта
 ```
 
