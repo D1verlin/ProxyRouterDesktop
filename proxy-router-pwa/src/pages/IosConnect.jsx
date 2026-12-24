@@ -18,6 +18,7 @@ import {
   buildSubUrl,
   buildShortcutUrl,
   buildDohProfileUrl,
+  buildWifiPacProfileUrl,
   buildShadowrocketNodeUri,
   triggerQuickWhitelist,
 } from '../services/api';
@@ -34,11 +35,12 @@ const DOH_LIST = [
 
 export default function IosConnect() {
   const navigate = useNavigate();
-  const { state, dispatch, t } = useAppStore();
-  const { serverConfig } = state;
+  const { state, dispatch, t, showToast } = useAppStore();
+  const { serverConfig, language } = state;
 
   const [tab, setTab] = useState('pac'); // 'pac' | 'apps' | 'shortcuts' | 'dns'
   const [copiedKey, setCopiedKey] = useState('');
+  const [wifiSsid, setWifiSsid] = useState('');
   const [qrState, setQrState] = useState({ title: '', value: '' });
   const [shortcutResult, setShortcutResult] = useState(null);
   const [testingShortcut, setTestingShortcut] = useState(false);
@@ -57,6 +59,7 @@ export default function IosConnect() {
     if (!text) return;
     navigator.clipboard?.writeText(text);
     setCopiedKey(key);
+    showToast(t('dashboard.copied'), 'success');
     setTimeout(() => setCopiedKey(''), 1700);
   };
 
@@ -134,6 +137,40 @@ export default function IosConnect() {
               >
                 <QrCode size={16} />
               </button>
+            </div>
+          </div>
+
+          <div className={`card ${styles.block}`}>
+            <h3 className={styles.stepsTitle}>
+              {language === 'ru' ? 'Автоустановка Wi-Fi + PAC (.mobileconfig)' : '1-Tap Wi-Fi + PAC Profile (.mobileconfig)'}
+            </h3>
+            <p className={styles.blockDesc}>
+              {language === 'ru'
+                ? 'Укажите имя (SSID) вашей домашней Wi-Fi сети, чтобы скачать iOS-профиль с уже прописанным PAC URL.'
+                : 'Enter your Wi-Fi SSID to generate a native iOS profile with your PAC URL pre-configured.'}
+            </p>
+            <div className={styles.btnRow}>
+              <input
+                type="text"
+                className="input"
+                style={{ flex: 1 }}
+                placeholder={language === 'ru' ? 'Имя Wi-Fi (SSID), напр. Home_5G' : 'Wi-Fi SSID, e.g. Home_5G'}
+                value={wifiSsid}
+                onChange={e => setWifiSsid(e.target.value)}
+              />
+              {wifiSsid.trim() ? (
+                <a
+                  className="btn-primary"
+                  style={{ textDecoration: 'none' }}
+                  href={buildWifiPacProfileUrl(apiUrl, token, wifiSsid)}
+                >
+                  <Download size={15} /> {language === 'ru' ? 'Профиль' : 'Profile'}
+                </a>
+              ) : (
+                <button className="btn-primary" disabled>
+                  <Download size={15} /> {language === 'ru' ? 'Профиль' : 'Profile'}
+                </button>
+              )}
             </div>
           </div>
 

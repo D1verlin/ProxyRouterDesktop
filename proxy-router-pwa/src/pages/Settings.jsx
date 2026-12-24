@@ -258,6 +258,22 @@ export default function Settings() {
             </button>
           </div>
         </div>
+
+        <div className={styles.rowBetween}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span>{language === 'ru' ? 'Авто-вайтлист при открытии' : 'Auto-whitelist on open'}</span>
+            <small style={{ fontSize: 11, color: 'var(--text-hint)', fontWeight: 400 }}>
+              {language === 'ru' ? 'Автоматически обновлять IP при смене Wi-Fi ↔ LTE' : 'Auto-authorize IP when switching networks'}
+            </small>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={state.autoWhitelistOnOpen}
+            className={`ios-switch ${state.autoWhitelistOnOpen ? 'on' : ''}`}
+            onClick={() => dispatch({ type: 'SET_AUTO_WHITELIST', payload: !state.autoWhitelistOnOpen })}
+          />
+        </div>
       </section>
 
       {/* Tools & Activity Log */}

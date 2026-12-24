@@ -24,6 +24,7 @@
 
 const express      = require('express');
 const crypto       = require('crypto');
+const net          = require('net');
 const { execFile } = require('child_process');
 const path         = require('path');
 const fs           = require('fs');
@@ -615,6 +616,105 @@ ${addrXml}
 `;
 }
 
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function generateWifiPacMobileconfig(ssid, pacUrl) {
+  const cleanSsid = String(ssid || '').trim();
+  if (!cleanSsid || !pacUrl) return null;
+
+  const profileUuid = crypto.randomUUID().toUpperCase();
+  const payloadUuid = crypto.randomUUID().toUpperCase();
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>AutoJoin</key>
+      <true/>
+      <key>EncryptionType</key>
+      <string>Any</string>
+      <key>HIDDEN_NETWORK</key>
+      <false/>
+      <key>PayloadDescription</key>
+      <string>Configures Proxy Router Auto-PAC for Wi-Fi ${escapeXml(cleanSsid)}</string>
+      <key>PayloadDisplayName</key>
+      <string>Wi-Fi PAC (${escapeXml(cleanSsid)})</string>
+      <key>PayloadIdentifier</key>
+      <string>ru.diverlin.proxyrouter.wifi.${payloadUuid}</string>
+      <key>PayloadType</key>
+      <string>com.apple.wifi.managed</string>
+      <key>PayloadUUID</key>
+      <string>${payloadUuid}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>ProxyPACFallbackAllowed</key>
+      <true/>
+      <key>ProxyPACURL</key>
+      <string>${escapeXml(pacUrl)}</string>
+      <key>ProxyType</key>
+      <string>Auto</string>
+      <key>SSID_STR</key>
+      <string>${escapeXml(cleanSsid)}</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs Proxy Router PAC auto-proxy for Wi-Fi network ${escapeXml(cleanSsid)}</string>
+  <key>PayloadDisplayName</key>
+  <string>Proxy Router Wi-Fi — ${escapeXml(cleanSsid)}</string>
+  <key>PayloadIdentifier</key>
+  <string>ru.diverlin.proxyrouter.wifiprofile.${profileUuid}</string>
+  <key>PayloadOrganization</key>
+  <string>Proxy Router</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${profileUuid}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>
+`;
+}
+
+function probeLocalTcpPort(port, timeoutMs = 800) {
+  return new Promise((resolve) => {
+    const socket = new net.Socket();
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => finish(true));
+    socket.once('timeout', () => finish(false));
+    socket.once('error', () => finish(false));
+    socket.connect(port, '127.0.0.1');
+  });
+}
+
+function readWhitelistIps() {
+  if (!fs.existsSync(WHITELIST_FILE)) return [];
+  return fs
+    .readFileSync(WHITELIST_FILE, 'utf8')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l && isValidIp(l));
+}
+
 // ── Express App ──────────────────────────────────────────────────────────────
 const app = express();
 app.set('trust proxy', true);
@@ -742,16 +842,93 @@ app.delete('/api/whitelist', requireAuth, async (req, res) => {
 /** Get current whitelist */
 app.get('/api/whitelist', requireAuth, (_req, res) => {
   try {
-    if (!fs.existsSync(WHITELIST_FILE)) return res.json({ ips: [], total: 0 });
-    const ips = fs
-      .readFileSync(WHITELIST_FILE, 'utf8')
-      .split('\n')
-      .map(l => l.trim())
-      .filter(l => l && isValidIp(l));
+    const ips = readWhitelistIps();
     res.json({ ips, total: ips.length });
   } catch (err) {
     res.status(500).json({ error: 'Could not read whitelist', detail: err.message });
   }
+});
+
+/** Prune all whitelisted IPs except keepIp (defaults to caller's IP) */
+app.post('/api/whitelist/prune', requireAuth, async (req, res) => {
+  const keepIp = (req.body?.keepIp || '').toString().trim() || extractClientIp(req);
+  if (!keepIp || !isValidIp(keepIp)) {
+    return res.status(400).json({ error: `Invalid keepIp: ${keepIp}` });
+  }
+  try {
+    const existing = readWhitelistIps();
+    const toRemove = existing.filter(ip => ip !== keepIp);
+    let removedCount = 0;
+
+    for (const ip of toRemove) {
+      try {
+        await runScript('remove', ip);
+        removedCount++;
+      } catch (err) {
+        log('warn', `Prune failed for ${ip}`, { error: err.message });
+      }
+    }
+
+    if (!existing.includes(keepIp)) {
+      await runScript('add', keepIp);
+    }
+
+    const updated = readWhitelistIps();
+    log('info', `Whitelist pruned, kept ${keepIp}`, { removedCount, user: req.authUserName });
+    res.json({ ok: true, kept: keepIp, removedCount, ips: updated, total: updated.length });
+  } catch (err) {
+    log('error', 'Failed to prune whitelist', { error: err.message });
+    res.status(500).json({ error: 'Prune failed', detail: err.message });
+  }
+});
+
+/** Diagnostics: GOST ports reachability + current IP whitelist membership + rules count */
+app.get('/api/diagnostics', requireAuth, async (req, res) => {
+  try {
+    const ip = extractClientIp(req);
+    const ips = readWhitelistIps();
+    const isWhitelisted = Boolean(ip && ips.includes(ip));
+    const [httpOk, httpsOk, socks5Ok] = await Promise.all([
+      probeLocalTcpPort(AVAILABLE_PORTS.http),
+      probeLocalTcpPort(AVAILABLE_PORTS.https),
+      probeLocalTcpPort(AVAILABLE_PORTS.socks5),
+    ]);
+    const rules = loadUserRules(req.authToken);
+    const domainCount = collectRoutedDomains(rules).length;
+
+    res.json({
+      ok: true,
+      ip,
+      isWhitelisted,
+      whitelistTotal: ips.length,
+      gost: { http: httpOk, https: httpsOk, socks5: socks5Ok },
+      pacReady: true,
+      domainCount,
+      proxyMode: rules.proxyMode,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Diagnostics failed', detail: err.message });
+  }
+});
+
+/** iOS Wi-Fi + PAC .mobileconfig generator */
+app.get('/api/wifi-pac-profile/:token.mobileconfig', (req, res) => {
+  const token = String(req.params.token || '').trim();
+  if (!isTokenValid(token)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  const ssid = String(req.query?.ssid || '').trim();
+  if (!ssid || ssid.length > 64) {
+    return res.status(400).json({ error: 'Missing or invalid Wi-Fi SSID (?ssid=...)' });
+  }
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').toString().split(',')[0].trim();
+  const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
+  const pacUrl = `${proto}://${host}/pac/${encodeURIComponent(token)}.pac`;
+  const xml = generateWifiPacMobileconfig(ssid, pacUrl);
+
+  res.setHeader('Content-Type', 'application/x-apple-aspen-config; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="proxy-router-wifi-${ssid.replace(/[^a-zA-Z0-9_-]/g, '_')}.mobileconfig"`);
+  res.send(xml);
 });
 
 /** Get per-token routing rules */

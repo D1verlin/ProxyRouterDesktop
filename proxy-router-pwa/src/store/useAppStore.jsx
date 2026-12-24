@@ -3,7 +3,7 @@
  * Persisted to localStorage and synchronized with VPS /api/rules.
  */
 
-import { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
+import { createContext, useContext, useReducer, useCallback, useEffect, useRef, useState } from 'react';
 import { translations } from '../i18n/translations';
 import { saveServerRules, fetchServerRules, PROTOCOL_PORTS } from '../services/api';
 
@@ -162,6 +162,8 @@ function loadInitialState() {
     publicIp: null,
     vpsLatency: null,
     vpsOnline: null,
+    diagnostics: null,
+    autoWhitelistOnOpen: true,
     proxyMode: 'split', // 'split' | 'global'
     presetSites: DEFAULT_PRESET_SITES,
     customDomains: [],
@@ -191,6 +193,7 @@ function loadInitialState() {
 
     return {
       ...base,
+      autoWhitelistOnOpen: saved.autoWhitelistOnOpen !== undefined ? Boolean(saved.autoWhitelistOnOpen) : true,
       proxyMode: saved.proxyMode === 'global' ? 'global' : 'split',
       presetSites: mergedPresets,
       customDomains: Array.isArray(saved.customDomains) ? saved.customDomains : [],
@@ -216,6 +219,15 @@ function reducer(state, action) {
         vpsOnline: action.payload.online,
         vpsLatency: action.payload.latencyMs ?? state.vpsLatency,
       };
+    case 'SET_DIAGNOSTICS':
+      return {
+        ...state,
+        diagnostics: action.payload,
+        isAuthorized: action.payload?.isWhitelisted ?? state.isAuthorized,
+        publicIp: action.payload?.ip || state.publicIp,
+      };
+    case 'SET_AUTO_WHITELIST':
+      return { ...state, autoWhitelistOnOpen: Boolean(action.payload) };
     case 'SET_PROXY_MODE':
       return { ...state, proxyMode: action.payload === 'global' ? 'global' : 'split' };
     case 'TOGGLE_PRESET_SITE':
@@ -340,13 +352,22 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, null, loadInitialState);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
   const skipNextSyncRef = useRef(true);
   const syncTimerRef = useRef(null);
+
+  const showToast = useCallback((msg, type = 'success') => {
+    clearTimeout(toastTimerRef.current);
+    setToast({ msg, type });
+    toastTimerRef.current = setTimeout(() => setToast(null), 2400);
+  }, []);
 
   // Persist to localStorage
   useEffect(() => {
     try {
       const toSave = {
+        autoWhitelistOnOpen: state.autoWhitelistOnOpen,
         proxyMode: state.proxyMode,
         presetSites: state.presetSites.map(s => ({ id: s.id, enabled: s.enabled })),
         customDomains: state.customDomains,
@@ -358,6 +379,7 @@ export function AppProvider({ children }) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch { /* quota exceeded */ }
   }, [
+    state.autoWhitelistOnOpen,
     state.proxyMode,
     state.presetSites,
     state.customDomains,
@@ -434,6 +456,7 @@ export function AppProvider({ children }) {
 
     return () => clearTimeout(syncTimerRef.current);
   }, [
+    state.autoWhitelistOnOpen,
     state.proxyMode,
     state.presetSites,
     state.customDomains,
@@ -462,7 +485,7 @@ export function AppProvider({ children }) {
   );
 
   return (
-    <AppContext.Provider value={{ state, dispatch, t }}>
+    <AppContext.Provider value={{ state, dispatch, t, toast, showToast }}>
       {children}
     </AppContext.Provider>
   );

@@ -107,6 +107,24 @@ export async function listWhitelistIps(apiUrl, token) {
   });
 }
 
+export async function pruneWhitelistIps(apiUrl, token, keepIp) {
+  const base = normalizeBaseUrl(apiUrl);
+  return requestJson(`${base}/api/whitelist/prune`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(keepIp ? { keepIp } : {}),
+  });
+}
+
+export async function fetchDiagnostics(apiUrl, token) {
+  const base = normalizeBaseUrl(apiUrl);
+  return requestJson(`${base}/api/diagnostics`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+    timeout: 6000,
+  });
+}
+
 export async function fetchServerRules(apiUrl, token) {
   const base = normalizeBaseUrl(apiUrl);
   return requestJson(`${base}/api/rules`, {
@@ -149,6 +167,11 @@ export function buildShortcutUrl(apiUrl, token) {
 
 export function buildDohProfileUrl(apiUrl, provider) {
   return `${normalizeBaseUrl(apiUrl)}/api/dns-profile/${encodeURIComponent(provider)}.mobileconfig`;
+}
+
+export function buildWifiPacProfileUrl(apiUrl, token, ssid) {
+  if (!token || !ssid?.trim()) return '';
+  return `${normalizeBaseUrl(apiUrl)}/api/wifi-pac-profile/${encodeURIComponent(token)}.mobileconfig?ssid=${encodeURIComponent(ssid.trim())}`;
 }
 
 export function buildShadowrocketNodeUri(serverConfig) {

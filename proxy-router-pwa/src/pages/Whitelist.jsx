@@ -1,18 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ShieldCheck, Plus, Trash2, RefreshCw, AlertCircle } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ShieldCheck, Plus, Trash2, RefreshCw, AlertCircle, Sparkles, ArrowDown } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { listWhitelistIps, addWhitelistIp, removeWhitelistIp, fetchMyIp } from '../services/api';
+import {
+  listWhitelistIps,
+  addWhitelistIp,
+  removeWhitelistIp,
+  pruneWhitelistIps,
+  fetchMyIp,
+} from '../services/api';
 import appStyles from '../App.module.css';
 import styles from './Whitelist.module.css';
 
 export default function Whitelist() {
-  const { state, dispatch, t } = useAppStore();
-  const { serverConfig, publicIp } = state;
+  const { state, dispatch, t, showToast } = useAppStore();
+  const { serverConfig, publicIp, language } = state;
 
   const [ips, setIps] = useState([]);
   const [manualIp, setManualIp] = useState('');
   const [loading, setLoading] = useState(false);
+  const [pruning, setPruning] = useState(false);
   const [error, setError] = useState('');
+  const [pullDist, setPullDist] = useState(0);
+  const touchStartYRef = useRef(0);
 
   const token = serverConfig.authToken?.trim();
 
@@ -49,6 +58,10 @@ export default function Whitelist() {
         type: 'ADD_LOG',
         payload: { category: 'AUTH', level: 'info', msg: `Whitelisted IP ${res.ip || target}` },
       });
+      showToast(
+        language === 'ru' ? `IP ${res.ip || target} добавлен` : `IP ${res.ip || target} added`,
+        'success'
+      );
       setManualIp('');
       await loadList();
     } catch (err) {
@@ -68,6 +81,7 @@ export default function Whitelist() {
         type: 'ADD_LOG',
         payload: { category: 'AUTH', level: 'warn', msg: `Removed IP ${ip} from whitelist` },
       });
+      showToast(language === 'ru' ? `IP ${ip} удалён` : `IP ${ip} removed`, 'info');
       await loadList();
     } catch (err) {
       setError(err.message);
@@ -76,15 +90,73 @@ export default function Whitelist() {
     }
   };
 
+  const handlePrune = async () => {
+    if (!token || pruning) return;
+    setError('');
+    setPruning(true);
+    try {
+      const keep = publicIp || (await fetchMyIp(serverConfig.apiUrl));
+      const res = await pruneWhitelistIps(serverConfig.apiUrl, token, keep);
+      setIps(Array.isArray(res.ips) ? res.ips : [keep]);
+      dispatch({ type: 'SET_PUBLIC_IP', payload: res.kept || keep });
+      dispatch({ type: 'SET_AUTHORIZED', payload: true });
+      dispatch({
+        type: 'ADD_LOG',
+        payload: {
+          category: 'AUTH',
+          level: 'info',
+          msg: `Pruned ${res.removedCount} old IPs, kept ${res.kept || keep}`,
+        },
+      });
+      showToast(
+        language === 'ru'
+          ? `Удалено старых IP: ${res.removedCount}`
+          : `Removed ${res.removedCount} old IPs`,
+        'success'
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setPruning(false);
+    }
+  };
+
+  const handleTouchStart = (e) => {
+    const scroller = e.currentTarget.closest('main');
+    touchStartYRef.current = scroller && scroller.scrollTop <= 0 ? e.touches[0].clientY : 0;
+  };
+  const handleTouchMove = (e) => {
+    if (!touchStartYRef.current) return;
+    const dy = e.touches[0].clientY - touchStartYRef.current;
+    if (dy > 0 && dy < 110) setPullDist(dy);
+  };
+  const handleTouchEnd = () => {
+    if (pullDist > 58) loadList();
+    setPullDist(0);
+    touchStartYRef.current = 0;
+  };
+
   return (
-    <div className={styles.page}>
+    <div
+      className={styles.page}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {pullDist > 16 && (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-sec)' }}>
+          <ArrowDown size={13} style={{ transform: pullDist > 58 ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
+          <span>{language === 'ru' ? 'Обновить список' : 'Refresh list'}</span>
+        </div>
+      )}
+
       <div className={appStyles.pageHeader}>
         <div>
           <h1 className={appStyles.pageTitle}>{t('whitelist.title')}</h1>
           <p className={appStyles.pageSubtitle}>{t('whitelist.subtitle')}</p>
         </div>
         <button className="btn-icon" onClick={loadList} disabled={loading || !token} aria-label={t('whitelist.refresh')}>
-          <RefreshCw size={17} className={loading ? styles.spin : ''} />
+          <RefreshCw size={16} className={loading ? styles.spin : ''} />
         </button>
       </div>
 
@@ -94,9 +166,25 @@ export default function Whitelist() {
         onClick={() => handleAdd(publicIp || '')}
         disabled={loading || !token}
       >
-        <ShieldCheck size={18} />
+        <ShieldCheck size={17} />
         {t('whitelist.addMyIp')} {publicIp ? `(${publicIp})` : ''}
       </button>
+
+      {ips.length > 1 && token && (
+        <button
+          className="btn-secondary"
+          style={{ width: '100%' }}
+          onClick={handlePrune}
+          disabled={pruning || loading}
+        >
+          <Sparkles size={15} />
+          {pruning
+            ? (language === 'ru' ? 'Очистка...' : 'Cleaning...')
+            : (language === 'ru'
+                ? `Оставить только текущий IP (удалить ${ips.length - (ips.includes(publicIp) ? 1 : 0)})`
+                : `Keep only current IP (prune ${ips.length - (ips.includes(publicIp) ? 1 : 0)})`)}
+        </button>
+      )}
 
       <div className={styles.manualRow}>
         <input
@@ -133,7 +221,7 @@ export default function Whitelist() {
           {ips.map(ip => (
             <div key={ip} className={`card ${styles.ipRow}`}>
               <div className={styles.ipLeft}>
-                <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{ip}</span>
+                <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{ip}</span>
                 {ip === publicIp && <span className="badge success">{t('whitelist.currentBadge')}</span>}
               </div>
               <button
@@ -142,7 +230,7 @@ export default function Whitelist() {
                 disabled={loading}
                 aria-label={t('whitelist.remove')}
               >
-                <Trash2 size={16} />
+                <Trash2 size={15} />
               </button>
             </div>
           ))}
