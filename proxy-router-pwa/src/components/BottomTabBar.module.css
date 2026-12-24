@@ -1,25 +1,26 @@
+/* Floating iOS Dock Pill — sits cleanly right above Home Indicator */
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 12px;
+  right: 12px;
+  bottom: max(10px, calc(var(--sab) - 18px));
+  max-width: 496px;
+  margin: 0 auto;
   z-index: 40;
   background: var(--bg-tabbar);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border-top: 1px solid var(--border);
-  padding-top: 4px;
-  padding-bottom: max(6px, calc(var(--sab) - 12px));
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
 }
 
 .inner {
-  max-width: 520px;
-  margin: 0 auto;
   height: var(--tabbar-h);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  padding: 0 6px;
+  padding: 0 4px;
 }
 
 .item {
@@ -28,8 +29,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 46px;
-  border-radius: 12px;
+  height: 44px;
+  border-radius: 16px;
   color: var(--text-sec);
   text-decoration: none;
   transition: var(--t);
@@ -41,10 +42,14 @@
 
 .active {
   color: var(--accent);
+  background: rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="vela"] .active {
+  background: rgba(13, 13, 12, 0.07);
 }
 
 .label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }

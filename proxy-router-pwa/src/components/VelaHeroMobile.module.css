@@ -4,17 +4,17 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 26px 12px 18px;
-  min-height: 230px;
+  padding: 12px 10px 8px;
+  min-height: 168px;
 }
 
 .iconWrap {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .word {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -22,11 +22,11 @@
 }
 
 .sub {
-  margin-top: 6px;
-  font-size: 18px;
+  margin-top: 4px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--text-primary);
-  opacity: 0.82;
+  opacity: 0.8;
 }
 
 @keyframes popIn {

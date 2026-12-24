@@ -43,7 +43,7 @@
   /* iOS Safe Area */
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: 52px;
+  --tabbar-h: 54px;
 }
 
 /* ============================================================
@@ -88,8 +88,8 @@ html, body, #root {
   background: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }
@@ -111,21 +111,21 @@ input, textarea, code, pre, .selectable {
 ::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.12); border-radius: 99px; }
 :root[data-theme="vela"] ::-webkit-scrollbar-thumb { background: rgba(13,13,12,0.16); }
 
-/* ── Shared Buttons (Touch-Friendly >= 44px) ─────────────────────────────── */
+/* ── Shared Buttons (Compact Touch-Friendly) ─────────────────────────────── */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   background: var(--accent);
   color: var(--accent-fg);
   border: none;
   border-radius: var(--r-md);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 600;
-  padding: 0 20px;
-  min-height: 46px;
+  padding: 0 14px;
+  min-height: 42px;
   cursor: pointer;
   transition: var(--t);
   white-space: nowrap;
@@ -137,16 +137,16 @@ input, textarea, code, pre, .selectable {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   background: var(--bg-surface-2);
   color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  padding: 0 16px;
-  min-height: 44px;
+  padding: 0 12px;
+  min-height: 40px;
   cursor: pointer;
   transition: var(--t);
   white-space: nowrap;
@@ -161,8 +161,8 @@ input, textarea, code, pre, .selectable {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   background: var(--bg-surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
@@ -182,13 +182,13 @@ input, textarea, code, pre, .selectable {
   border-radius: var(--r-md);
   font-family: var(--font-sans);
   font-size: 16px; /* >= 16px prevents iOS Safari auto-zoom on focus! */
-  padding: 0 14px;
-  min-height: 46px;
+  padding: 0 12px;
+  min-height: 42px;
   outline: none;
   transition: var(--t);
   -webkit-appearance: none;
 }
-.input::placeholder { color: var(--text-hint); }
+.input::placeholder { color: var(--text-hint); font-size: 13.5px; }
 .input:focus { border-color: var(--accent); }
 :root[data-theme="vela"] .input {
   background: rgba(255, 255, 255, 0.78);
@@ -200,8 +200,8 @@ input, textarea, code, pre, .selectable {
 .card {
   background: var(--bg-surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 16px;
+  border-radius: 15px;
+  padding: 13px;
   transition: var(--t);
 }
 :root[data-theme="vela"] .card {

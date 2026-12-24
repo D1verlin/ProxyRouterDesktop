@@ -60,7 +60,7 @@ export default function VelaHeroMobile({ isAuthorized, isAuthorizing, onTintChan
   return (
     <div className={styles.hero}>
       <div className={styles.iconWrap} key={current.word}>
-        <ClayIcon src={current.icon} size={76} tint={current.tint} />
+        <ClayIcon src={current.icon} size={62} tint={current.tint} />
       </div>
       <h1 className={styles.word} style={{ color: current.tint }} key={`w-${current.word}`}>
         {current.word}

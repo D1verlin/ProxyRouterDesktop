@@ -85,8 +85,13 @@
 
 .btnRow {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.btnRow > * {
+  min-width: 0;
 }
 
 .stepsTitle {
