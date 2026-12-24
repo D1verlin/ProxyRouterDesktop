@@ -201,7 +201,7 @@ export default function IosConnect() {
           <div className={`card ${styles.block}`}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <h2 className={styles.blockTitle}>{t('ios.singboxTitle')}</h2>
-              <span className="badge success">{language === 'ru' ? 'Бесплатный · LTE' : 'Free · LTE'}</span>
+              <span className="badge success">LTE</span>
             </div>
             <div className={`${styles.urlBox} mono selectable`}>{singboxUrl}</div>
             <div className={styles.btnRow}>
@@ -228,7 +228,7 @@ export default function IosConnect() {
           <div className={`card ${styles.block}`}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <h2 className={styles.blockTitle}>Karing / Stash / Clash (YAML)</h2>
-              <span className="badge">LTE + Wi-Fi</span>
+              <span className="badge">LTE</span>
             </div>
             <div className={`${styles.urlBox} mono selectable`}>{clashUrl}</div>
             <div className={styles.btnRow}>

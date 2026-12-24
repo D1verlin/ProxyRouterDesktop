@@ -219,37 +219,53 @@ input, textarea, code, pre, .selectable {
   box-shadow: var(--shadow);
 }
 
-/* ── Badges & Mono ──────────────────────────────────────────────────────── */
+/* ── Badges & Mono (Crisp Compact Micro-Tags) ───────────────────────────── */
 .badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-sec);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 :root[data-theme="vela"] .badge {
-  background: rgba(13, 13, 12, 0.06);
+  background: rgba(13, 13, 12, 0.07);
+  border: none;
   color: #0D0D0C;
 }
 .badge.active {
   background: var(--accent);
   color: var(--accent-fg);
-  border-color: var(--accent);
+  border-color: transparent;
 }
 .badge.success {
-  background: rgba(63, 184, 116, 0.14);
-  border-color: rgba(63, 184, 116, 0.35);
-  color: #3FB874;
+  background: rgba(63, 184, 116, 0.16);
+  border-color: rgba(63, 184, 116, 0.28);
+  color: #4ADE80;
+}
+:root[data-theme="vela"] .badge.success {
+  background: rgba(22, 163, 74, 0.13);
+  border: none;
+  color: #15803D;
 }
 .badge.danger {
-  background: rgba(239, 68, 68, 0.14);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #EF4444;
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.28);
+  color: #F87171;
+}
+:root[data-theme="vela"] .badge.danger {
+  background: rgba(220, 38, 38, 0.11);
+  border: none;
+  color: #B91C1C;
 }
 
 .mono { font-family: var(--font-mono); }
