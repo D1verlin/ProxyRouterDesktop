@@ -43,7 +43,7 @@
   /* iOS Safe Area */
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: 64px;
+  --tabbar-h: 52px;
 }
 
 /* ============================================================

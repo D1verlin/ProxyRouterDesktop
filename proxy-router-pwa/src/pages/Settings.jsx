@@ -30,6 +30,7 @@ export default function Settings() {
   const [authToken, setAuthToken] = useState(serverConfig.authToken || '');
   const [proxyHost, setProxyHost] = useState(serverConfig.proxyHost || '');
   const [protocol, setProtocol] = useState(serverConfig.proxyProtocol || 'http');
+  const [importKeyText, setImportKeyText] = useState('');
   const [status, setStatus] = useState(null); // { ok, msg }
   const [testing, setTesting] = useState(false);
   const fileInputRef = useRef(null);
@@ -83,24 +84,61 @@ export default function Settings() {
     URL.revokeObjectURL(url);
   };
 
+  const applyImportedRaw = (rawText) => {
+    try {
+      let jsonStr = String(rawText || '').trim();
+      if (jsonStr.startsWith('pr://')) {
+        jsonStr = decodeURIComponent(escape(atob(jsonStr.slice(5))));
+      }
+      const parsed = JSON.parse(jsonStr);
+      const src = parsed.serverConfig || parsed.server || parsed;
+
+      const rawToken = (src.authToken || src.token || '').trim();
+      const rawApi = (src.apiUrl || '').trim();
+      let rawHost = (src.proxyHost || src.host || '').trim();
+      if (!rawHost && rawApi) {
+        try { rawHost = new URL(rawApi).hostname; } catch { /* ignore */ }
+      }
+      if (rawHost && rawHost.includes('your-server')) rawHost = '';
+
+      if (!rawToken && !rawApi && !rawHost) {
+        throw new Error('No authToken or server settings found in profile');
+      }
+
+      dispatch({ type: 'IMPORT_SETTINGS', payload: parsed });
+
+      const isHttpsPage = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      if (rawApi && !rawApi.includes('your-server')) {
+        setApiUrl(isHttpsPage && rawApi.startsWith('http://') ? '' : rawApi);
+      }
+      if (rawToken) setAuthToken(rawToken);
+      if (rawHost) setProxyHost(rawHost);
+      const nextProto = src.proxyProtocol || src.protocol;
+      if (nextProto && ['http', 'https', 'socks5'].includes(nextProto)) {
+        setProtocol(nextProto);
+      }
+
+      setImportKeyText('');
+      setStatus({
+        ok: true,
+        msg: rawToken
+          ? `Профиль загружен (${rawHost || 'VPS'})`
+          : 'Профиль загружен',
+      });
+      dispatch({
+        type: 'ADD_LOG',
+        payload: { category: 'CFG', level: 'info', msg: `Imported profile (${rawHost || 'same-origin'})` },
+      });
+    } catch (err) {
+      setStatus({ ok: false, msg: `Ошибка импорта: ${err.message}` });
+    }
+  };
+
   const handleImport = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        dispatch({ type: 'IMPORT_SETTINGS', payload: parsed });
-        const sc = parsed.serverConfig || parsed.server || {};
-        if (sc.apiUrl !== undefined) setApiUrl(sc.apiUrl);
-        if (sc.authToken !== undefined) setAuthToken(sc.authToken);
-        if (sc.proxyHost !== undefined) setProxyHost(sc.proxyHost);
-        if (sc.proxyProtocol || sc.protocol) setProtocol(sc.proxyProtocol || sc.protocol);
-        setStatus({ ok: true, msg: 'JSON imported' });
-      } catch (err) {
-        setStatus({ ok: false, msg: `Import error: ${err.message}` });
-      }
-    };
+    reader.onload = () => applyImportedRaw(reader.result);
     reader.readAsText(file);
     e.target.value = '';
   };
@@ -234,14 +272,34 @@ export default function Settings() {
           <ChevronRight size={17} />
         </button>
 
+        <div className={styles.keyImportRow}>
+          <input
+            type="text"
+            className="input mono"
+            placeholder="pr://... или JSON профиля"
+            value={importKeyText}
+            onChange={e => setImportKeyText(e.target.value)}
+          />
+          <button
+            className="btn-primary"
+            style={{ minWidth: 56, padding: '0 14px' }}
+            disabled={!importKeyText.trim()}
+            onClick={() => applyImportedRaw(importKeyText)}
+          >
+            OK
+          </button>
+        </div>
+
         <div className={styles.ioRow}>
-          <button className="btn-secondary" style={{ flex: 1 }} onClick={handleExport}>
-            <Download size={15} /> {t('settings.exportConfig')}
+          <button className={`btn-secondary ${styles.ioBtn}`} onClick={handleExport}>
+            <Download size={15} />
+            <span>{language === 'ru' ? 'Экспорт JSON' : 'Export JSON'}</span>
           </button>
-          <button className="btn-secondary" style={{ flex: 1 }} onClick={() => fileInputRef.current?.click()}>
-            <Upload size={15} /> {t('settings.importConfig')}
+          <button className={`btn-secondary ${styles.ioBtn}`} onClick={() => fileInputRef.current?.click()}>
+            <Upload size={15} />
+            <span>{language === 'ru' ? 'Импорт JSON' : 'Import JSON'}</span>
           </button>
-          <input ref={fileInputRef} type="file" accept="application/json" style={{ display: 'none' }} onChange={handleImport} />
+          <input ref={fileInputRef} type="file" accept=".json,application/json,text/plain" style={{ display: 'none' }} onChange={handleImport} />
         </div>
       </section>
     </div>

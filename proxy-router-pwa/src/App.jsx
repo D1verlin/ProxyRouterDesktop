@@ -16,6 +16,7 @@ function AppShell() {
 
   return (
     <div className={styles.shell}>
+      <div className={styles.topSafeMask} aria-hidden="true" />
       {state.theme === 'vela' && (
         <div className={styles.velaBackdrop} aria-hidden="true">
           <div className={styles.velaBlob1} style={{ backgroundColor: velaTint }} />

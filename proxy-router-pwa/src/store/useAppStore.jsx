@@ -288,14 +288,40 @@ function reducer(state, action) {
     case 'IMPORT_SETTINGS': {
       const data = action.payload || {};
       const nextServer = { ...state.serverConfig };
-      if (data.serverConfig) Object.assign(nextServer, data.serverConfig);
-      if (data.server) {
-        if (data.server.apiUrl) nextServer.apiUrl = data.server.apiUrl;
-        if (data.server.authToken) nextServer.authToken = data.server.authToken;
-        if (data.server.host && !data.server.host.includes('your-server')) nextServer.proxyHost = data.server.host;
-        if (data.server.protocol) nextServer.proxyProtocol = data.server.protocol;
-        if (data.server.port) nextServer.proxyPort = data.server.port;
+      const src = data.serverConfig || data.server || data;
+
+      const rawApiUrl = (src.apiUrl || '').trim();
+      const rawToken = (src.authToken || src.token || '').trim();
+      let rawHost = (src.proxyHost || src.host || '').trim();
+
+      if (!rawHost && rawApiUrl) {
+        try {
+          rawHost = new URL(rawApiUrl).hostname;
+        } catch { /* ignore */ }
       }
+      if (rawHost && rawHost.includes('your-server')) rawHost = '';
+
+      if (rawToken) nextServer.authToken = rawToken;
+      if (rawHost) nextServer.proxyHost = rawHost;
+
+      // On HTTPS PWA, avoid overwriting same-origin HTTPS API with plain http://IP:1135 (Mixed Content)
+      const isHttpsPage = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      if (rawApiUrl && !rawApiUrl.includes('your-server')) {
+        if (isHttpsPage && rawApiUrl.startsWith('http://')) {
+          nextServer.apiUrl = '';
+        } else {
+          nextServer.apiUrl = rawApiUrl;
+        }
+      }
+
+      const proto = src.proxyProtocol || src.protocol;
+      if (proto && ['http', 'https', 'socks5'].includes(proto)) {
+        nextServer.proxyProtocol = proto;
+        nextServer.proxyPort = Number(src.proxyPort || src.port) || PROTOCOL_PORTS[proto] || 3128;
+      } else if (src.proxyPort || src.port) {
+        nextServer.proxyPort = Number(src.proxyPort || src.port) || nextServer.proxyPort;
+      }
+
       return {
         ...state,
         serverConfig: nextServer,

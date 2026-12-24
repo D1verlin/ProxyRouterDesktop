@@ -116,7 +116,27 @@
   gap: 10px;
 }
 
-.ioRow {
+.keyImportRow {
   display: flex;
   gap: 8px;
+  align-items: center;
+}
+
+.ioRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ioBtn {
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.ioBtn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
