@@ -472,24 +472,31 @@ function generateSingboxJson(host, rules) {
         ...(proto === 'https' ? { tls: { enabled: true, insecure: true } } : {}),
       };
 
-  const routeRules = rules.proxyMode === 'global'
-    ? []
-    : (domains.length ? [{ domain_suffix: domains, outbound: 'proxy-router' }] : []);
+  const routeRules = [
+    { ip_is_private: true, outbound: 'direct' },
+    ...(rules.proxyMode === 'global'
+      ? []
+      : (domains.length ? [{ domain_suffix: domains, outbound: 'proxy-router' }] : [])),
+  ];
 
   return {
     log: { level: 'warn' },
     dns: {
       servers: [
-        { tag: 'cloudflare', address: 'https://1.1.1.1/dns-query', detour: 'direct' },
+        { tag: 'cloudflare', address: 'https://1.1.1.1/dns-query', address_resolver: 'local', detour: 'direct' },
+        { tag: 'local', address: '1.1.1.1', detour: 'direct' },
       ],
+      final: 'cloudflare',
     },
     inbounds: [
       {
         type: 'tun',
         tag: 'tun-in',
-        inet4_address: '172.19.0.1/30',
+        address: ['172.19.0.1/30'],
+        mtu: 9000,
         auto_route: true,
         strict_route: true,
+        stack: 'system',
         sniff: true,
       },
     ],
@@ -498,6 +505,7 @@ function generateSingboxJson(host, rules) {
       { type: 'direct', tag: 'direct' },
     ],
     route: {
+      auto_detect_interface: true,
       rules: routeRules,
       final: rules.proxyMode === 'global' ? 'proxy-router' : 'direct',
     },

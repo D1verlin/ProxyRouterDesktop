@@ -174,6 +174,21 @@ export function buildWifiPacProfileUrl(apiUrl, token, ssid) {
   return `${normalizeBaseUrl(apiUrl)}/api/wifi-pac-profile/${encodeURIComponent(token)}.mobileconfig?ssid=${encodeURIComponent(ssid.trim())}`;
 }
 
+export function buildSingboxImportUri(singboxUrl) {
+  if (!singboxUrl) return '';
+  return `sing-box://import-remote-profile?url=${encodeURIComponent(singboxUrl)}#ProxyRouter`;
+}
+
+export function buildKaringImportUri(clashUrl) {
+  if (!clashUrl) return '';
+  return `karing://install-config?url=${encodeURIComponent(clashUrl)}&name=ProxyRouter`;
+}
+
+export function buildStashImportUri(clashUrl) {
+  if (!clashUrl) return '';
+  return `stash://install-config?url=${encodeURIComponent(clashUrl)}`;
+}
+
 export function buildShadowrocketNodeUri(serverConfig) {
   const host = resolveProxyHostFromConfig(serverConfig);
   if (!host) return '';

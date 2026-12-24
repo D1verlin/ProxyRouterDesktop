@@ -19,6 +19,9 @@ import {
   buildShortcutUrl,
   buildDohProfileUrl,
   buildWifiPacProfileUrl,
+  buildSingboxImportUri,
+  buildKaringImportUri,
+  buildStashImportUri,
   buildShadowrocketNodeUri,
   triggerQuickWhitelist,
 } from '../services/api';
@@ -51,6 +54,9 @@ export default function IosConnect() {
   const pacUrl = buildPacUrl(apiUrl, token);
   const clashUrl = buildSubUrl(apiUrl, token, 'clash');
   const singboxUrl = buildSubUrl(apiUrl, token, 'singbox');
+  const singboxImportUri = buildSingboxImportUri(singboxUrl);
+  const karingImportUri = buildKaringImportUri(clashUrl);
+  const stashImportUri = buildStashImportUri(clashUrl);
   const srRulesUrl = buildSubUrl(apiUrl, token, 'shadowrocket');
   const srNodeUri = buildShadowrocketNodeUri(serverConfig);
   const shortcutUrl = buildShortcutUrl(apiUrl, token);
@@ -186,28 +192,79 @@ export default function IosConnect() {
         </div>
       )}
 
-      {/* TAB 2: iOS Apps (Shadowrocket, Sing-box, Stash/Clash) */}
+      {/* TAB 2: iOS Apps (Sing-box, Karing/Stash/Clash, Shadowrocket) */}
       {tab === 'apps' && token && (
         <div className={styles.stack}>
           <p className={styles.introNote}>{t('ios.appsDesc')}</p>
+
+          {/* Sing-box (Free in App Store — 1-tap Remote Profile) */}
+          <div className={`card ${styles.block}`}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <h2 className={styles.blockTitle}>{t('ios.singboxTitle')}</h2>
+              <span className="badge success">{language === 'ru' ? 'Бесплатный · LTE' : 'Free · LTE'}</span>
+            </div>
+            <div className={`${styles.urlBox} mono selectable`}>{singboxUrl}</div>
+            <div className={styles.btnRow}>
+              <a className="btn-primary" style={{ flex: 1, textDecoration: 'none' }} href={singboxImportUri}>
+                <ExternalLink size={15} /> {language === 'ru' ? 'Импорт в sing-box' : 'Open in sing-box'}
+              </a>
+              <button className="btn-secondary" onClick={() => copyText('singbox', singboxUrl)} aria-label="Copy">
+                {copiedKey === 'singbox' ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+              <button
+                className="btn-secondary"
+                onClick={() => setQrState({ title: t('ios.singboxTitle'), value: singboxUrl })}
+                aria-label="QR"
+              >
+                <QrCode size={15} />
+              </button>
+            </div>
+          </div>
+
+          {/* Karing / Stash / Clash YAML */}
+          <div className={`card ${styles.block}`}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <h2 className={styles.blockTitle}>Karing / Stash / Clash (YAML)</h2>
+              <span className="badge">LTE + Wi-Fi</span>
+            </div>
+            <div className={`${styles.urlBox} mono selectable`}>{clashUrl}</div>
+            <div className={styles.btnRow}>
+              <a className="btn-primary" style={{ flex: 1, textDecoration: 'none' }} href={karingImportUri}>
+                <ExternalLink size={15} /> Karing
+              </a>
+              <a className="btn-secondary" style={{ textDecoration: 'none' }} href={stashImportUri}>
+                <ExternalLink size={15} /> Stash
+              </a>
+              <button className="btn-secondary" onClick={() => copyText('clash', clashUrl)} aria-label="Copy">
+                {copiedKey === 'clash' ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+              <button
+                className="btn-secondary"
+                onClick={() => setQrState({ title: t('ios.clashTitle'), value: clashUrl })}
+                aria-label="QR"
+              >
+                <QrCode size={15} />
+              </button>
+            </div>
+          </div>
 
           {/* Shadowrocket Node */}
           <div className={`card ${styles.block}`}>
             <h2 className={styles.blockTitle}>{t('ios.srNodeTitle')}</h2>
             <div className={`${styles.urlBox} mono selectable`}>{srNodeUri}</div>
             <div className={styles.btnRow}>
-              <button className="btn-primary" style={{ flex: 1 }} onClick={() => copyText('srNode', srNodeUri)}>
-                {copiedKey === 'srNode' ? <Check size={16} /> : <Copy size={16} />}
-                {copiedKey === 'srNode' ? t('dashboard.copied') : t('ios.copyUrl')}
-              </button>
-              <a className="btn-secondary" href={srNodeUri}>
-                <ExternalLink size={16} />
+              <a className="btn-secondary" style={{ flex: 1, textDecoration: 'none' }} href={srNodeUri}>
+                <ExternalLink size={15} /> Shadowrocket
               </a>
+              <button className="btn-secondary" onClick={() => copyText('srNode', srNodeUri)} aria-label="Copy">
+                {copiedKey === 'srNode' ? <Check size={15} /> : <Copy size={15} />}
+              </button>
               <button
                 className="btn-secondary"
                 onClick={() => setQrState({ title: t('ios.srNodeTitle'), value: srNodeUri })}
+                aria-label="QR"
               >
-                <QrCode size={16} />
+                <QrCode size={15} />
               </button>
             </div>
           </div>
@@ -218,59 +275,17 @@ export default function IosConnect() {
             <div className={`${styles.urlBox} mono selectable`}>{srRulesUrl}</div>
             <div className={styles.btnRow}>
               <button className="btn-secondary" style={{ flex: 1 }} onClick={() => copyText('srRules', srRulesUrl)}>
-                {copiedKey === 'srRules' ? <Check size={16} /> : <Copy size={16} />}
+                {copiedKey === 'srRules' ? <Check size={15} /> : <Copy size={15} />}
                 {copiedKey === 'srRules' ? t('dashboard.copied') : t('ios.copyUrl')}
               </button>
               <a className="btn-secondary" href={srRulesUrl} download="proxy-router-shadowrocket.conf">
-                <Download size={16} />
+                <Download size={15} />
               </a>
               <button
                 className="btn-secondary"
                 onClick={() => setQrState({ title: t('ios.srRulesTitle'), value: srRulesUrl })}
               >
-                <QrCode size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* Stash / Clash YAML */}
-          <div className={`card ${styles.block}`}>
-            <h2 className={styles.blockTitle}>{t('ios.clashTitle')}</h2>
-            <div className={`${styles.urlBox} mono selectable`}>{clashUrl}</div>
-            <div className={styles.btnRow}>
-              <button className="btn-secondary" style={{ flex: 1 }} onClick={() => copyText('clash', clashUrl)}>
-                {copiedKey === 'clash' ? <Check size={16} /> : <Copy size={16} />}
-                {copiedKey === 'clash' ? t('dashboard.copied') : t('ios.copyUrl')}
-              </button>
-              <a className="btn-secondary" href={clashUrl} download="proxy-router-clash.yaml">
-                <Download size={16} />
-              </a>
-              <button
-                className="btn-secondary"
-                onClick={() => setQrState({ title: t('ios.clashTitle'), value: clashUrl })}
-              >
-                <QrCode size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* Sing-box JSON */}
-          <div className={`card ${styles.block}`}>
-            <h2 className={styles.blockTitle}>{t('ios.singboxTitle')}</h2>
-            <div className={`${styles.urlBox} mono selectable`}>{singboxUrl}</div>
-            <div className={styles.btnRow}>
-              <button className="btn-secondary" style={{ flex: 1 }} onClick={() => copyText('singbox', singboxUrl)}>
-                {copiedKey === 'singbox' ? <Check size={16} /> : <Copy size={16} />}
-                {copiedKey === 'singbox' ? t('dashboard.copied') : t('ios.copyUrl')}
-              </button>
-              <a className="btn-secondary" href={singboxUrl} download="proxy-router-singbox.json">
-                <Download size={16} />
-              </a>
-              <button
-                className="btn-secondary"
-                onClick={() => setQrState({ title: t('ios.singboxTitle'), value: singboxUrl })}
-              >
-                <QrCode size={16} />
+                <QrCode size={15} />
               </button>
             </div>
           </div>
